@@ -42,18 +42,42 @@ const defaultTasks = [
 export function getTasks() {
   const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
   if (!raw) {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
+    } catch (e) {
+      console.error('Failed to initialize default tasks in localStorage:', e);
+    }
     return defaultTasks;
   }
-  return JSON.parse(raw);
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    if (e instanceof SyntaxError) {
+      console.error('Syntax error parsing tasks from localStorage, overwriting with default tasks:', e);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
+      } catch (writeErr) {
+        console.error('Failed to overwrite malformed JSON in localStorage:', writeErr);
+      }
+      return defaultTasks;
+    }
+    throw e;
+  }
 }
 
 export function saveTasks(tasks) {
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tasks));
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tasks));
+  } catch (e) {
+    console.error('Failed to save tasks to localStorage due to quota limit or other write error:', e);
+  }
 }
 
 export function addTask(task) {
   const tasks = getTasks();
+  if (tasks.some(t => t.id === task.id)) {
+    throw new Error(`Task with ID "${task.id}" already exists.`);
+  }
   tasks.push(task);
   saveTasks(tasks);
 }
@@ -69,9 +93,13 @@ export function updateTask(id, updatedFields) {
 
 export function deleteTask(id) {
   let tasks = getTasks();
+  const taskExists = tasks.some(t => t.id === id);
+  if (!taskExists) {
+    return;
+  }
   // Remove dependency references
   tasks = tasks.map(t => {
-    if (t.dependencies) {
+    if (t.dependencies && typeof t.dependencies === 'string') {
       const deps = t.dependencies.split(',').map(d => d.trim()).filter(d => d !== id);
       return { ...t, dependencies: deps.join(', ') };
     }
@@ -95,7 +123,7 @@ export function checkCircularDependency(tasks, taskId, newDependencyId) {
     visited.add(currentId);
     
     const currentTask = taskMap.get(currentId);
-    if (!currentTask || !currentTask.dependencies) return false;
+    if (!currentTask || !currentTask.dependencies || typeof currentTask.dependencies !== 'string') return false;
     
     const deps = currentTask.dependencies.split(',').map(d => d.trim()).filter(Boolean);
     for (const depId of deps) {
