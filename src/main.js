@@ -1,7 +1,7 @@
 import './style.css';
 import { initGantt } from './gantt.js';
 import { getTasks, addTask, updateTask, deleteTask, checkCircularDependency } from './store.js';
-import { openModal, closeModal, updateStats, initUI } from './ui.js';
+import { openModal, closeModal, updateStats, initUI, openSettingsModal, closeSettingsModal } from './ui.js';
 
 let currentViewMode = 'Day';
 
@@ -40,6 +40,7 @@ function applyTheme(themeName) {
   root.style.setProperty('--color-primary-hover', theme.hover);
   root.style.setProperty('--color-primary-glow', theme.glow);
   
+  localStorage.removeItem('gantt_custom_primary');
   localStorage.setItem('gantt_theme', themeName);
   
   document.querySelectorAll('.theme-dot').forEach(dot => {
@@ -51,14 +52,34 @@ function applyTheme(themeName) {
   });
 }
 
+function applyCustomColors() {
+  const primary = localStorage.getItem('gantt_custom_primary');
+  const bg = localStorage.getItem('gantt_custom_bg');
+  const surface = localStorage.getItem('gantt_custom_surface');
+  const text = localStorage.getItem('gantt_custom_text');
+
+  const root = document.documentElement;
+  if (primary) {
+    root.style.setProperty('--color-primary', primary);
+    document.querySelectorAll('.theme-dot').forEach(dot => dot.classList.remove('active'));
+  }
+  if (bg) root.style.setProperty('--bg-base', bg);
+  if (surface) root.style.setProperty('--bg-surface', surface);
+  if (text) root.style.setProperty('--text-primary', text);
+}
+
 function init() {
   initUI();
   updateStats();
   initGantt(currentViewMode);
 
-  // Load and apply saved theme
+  // Apply custom theme configuration or default preset
+  applyCustomColors();
   const savedTheme = localStorage.getItem('gantt_theme') || 'indigo';
-  applyTheme(savedTheme);
+  const customPrimary = localStorage.getItem('gantt_custom_primary');
+  if (!customPrimary) {
+    applyTheme(savedTheme);
+  }
 
   // Setup theme dot listeners
   document.querySelectorAll('.theme-dot').forEach(dot => {
@@ -67,6 +88,59 @@ function init() {
       applyTheme(theme);
     });
   });
+
+  // Setup settings button listener
+  const btnOpenSettings = document.getElementById('btn-open-settings');
+  if (btnOpenSettings) {
+    btnOpenSettings.addEventListener('click', () => {
+      openSettingsModal();
+    });
+  }
+
+  // Save settings trigger
+  const btnSaveSettings = document.getElementById('btn-save-settings');
+  if (btnSaveSettings) {
+    btnSaveSettings.addEventListener('click', (e) => {
+      e.preventDefault();
+      const primary = document.getElementById('picker-primary').value;
+      const bg = document.getElementById('picker-bg').value;
+      const surface = document.getElementById('picker-surface').value;
+      const text = document.getElementById('picker-text').value;
+
+      localStorage.setItem('gantt_custom_primary', primary);
+      localStorage.setItem('gantt_custom_bg', bg);
+      localStorage.setItem('gantt_custom_surface', surface);
+      localStorage.setItem('gantt_custom_text', text);
+
+      applyCustomColors();
+      closeSettingsModal();
+    });
+  }
+
+  // Reset settings trigger
+  const btnResetSettings = document.getElementById('btn-reset-settings');
+  if (btnResetSettings) {
+    btnResetSettings.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (confirm('確定要將風格設定重設為預設值嗎？')) {
+        localStorage.removeItem('gantt_custom_primary');
+        localStorage.removeItem('gantt_custom_bg');
+        localStorage.removeItem('gantt_custom_surface');
+        localStorage.removeItem('gantt_custom_text');
+
+        // Remove properties from documentElement style
+        const root = document.documentElement;
+        root.style.removeProperty('--color-primary');
+        root.style.removeProperty('--bg-base');
+        root.style.removeProperty('--bg-surface');
+        root.style.removeProperty('--text-primary');
+
+        // Re-apply saved preset theme
+        applyTheme('indigo');
+        closeSettingsModal();
+      }
+    });
+  }
 
   // Setup view buttons
   const btnDay = document.getElementById('view-day');
