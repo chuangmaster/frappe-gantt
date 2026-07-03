@@ -31,9 +31,14 @@ export function initGantt(viewMode = 'Day') {
 
   // Reuse ganttInstance to prevent listener memory leaks
   if (ganttInstance) {
-    ganttInstance.options.view_mode = viewMode;
-    ganttInstance.refresh(formattedTasks);
-    return;
+    try {
+      ganttInstance.options.view_mode = viewMode;
+      ganttInstance.refresh(formattedTasks);
+      return;
+    } catch (e) {
+      console.warn("Gantt refresh failed, attempting recreation:", e);
+      ganttInstance = null;
+    }
   }
 
   try {
