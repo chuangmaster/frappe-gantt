@@ -706,3 +706,41 @@ body.app-body {
   border-top-color: #1e293b !important;
   border-bottom-color: #1e293b !important;
 }
+
+/* Theme Selector */
+.theme-selector {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-right: 0.5rem;
+  background-color: var(--bg-surface-hover);
+  padding: 0.35rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+}
+
+.theme-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  padding: 0;
+  outline: none;
+}
+
+.theme-dot:hover {
+  transform: scale(1.2);
+}
+
+.theme-dot.active {
+  border: 2px solid #ffffff;
+  transform: scale(1.1);
+}
+
+.theme-dot-indigo { background-color: #6366f1; }
+.theme-dot-emerald { background-color: #10b981; }
+.theme-dot-rose { background-color: #f43f5e; }
+.theme-dot-amber { background-color: #f59e0b; }
+.theme-dot-violet { background-color: #8b5cf6; }

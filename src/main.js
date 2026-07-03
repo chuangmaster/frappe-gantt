@@ -5,10 +5,68 @@ import { openModal, closeModal, updateStats, initUI } from './ui.js';
 
 let currentViewMode = 'Day';
 
+const themes = {
+  indigo: {
+    primary: '#4f46e5',
+    hover: '#6366f1',
+    glow: 'rgba(79, 70, 229, 0.3)'
+  },
+  emerald: {
+    primary: '#10b981',
+    hover: '#34d399',
+    glow: 'rgba(16, 185, 129, 0.3)'
+  },
+  rose: {
+    primary: '#f43f5e',
+    hover: '#fb7185',
+    glow: 'rgba(244, 63, 94, 0.3)'
+  },
+  amber: {
+    primary: '#f59e0b',
+    hover: '#fbbf24',
+    glow: 'rgba(245, 158, 11, 0.3)'
+  },
+  violet: {
+    primary: '#8b5cf6',
+    hover: '#a78bfa',
+    glow: 'rgba(139, 92, 246, 0.3)'
+  }
+};
+
+function applyTheme(themeName) {
+  const theme = themes[themeName] || themes.indigo;
+  const root = document.documentElement;
+  root.style.setProperty('--color-primary', theme.primary);
+  root.style.setProperty('--color-primary-hover', theme.hover);
+  root.style.setProperty('--color-primary-glow', theme.glow);
+  
+  localStorage.setItem('gantt_theme', themeName);
+  
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    if (dot.getAttribute('data-theme') === themeName) {
+      dot.classList.add('active');
+    } else {
+      dot.classList.remove('active');
+    }
+  });
+}
+
 function init() {
   initUI();
   updateStats();
   initGantt(currentViewMode);
+
+  // Load and apply saved theme
+  const savedTheme = localStorage.getItem('gantt_theme') || 'indigo';
+  applyTheme(savedTheme);
+
+  // Setup theme dot listeners
+  document.querySelectorAll('.theme-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const theme = dot.getAttribute('data-theme');
+      applyTheme(theme);
+    });
+  });
 
   // Setup view buttons
   const btnDay = document.getElementById('view-day');

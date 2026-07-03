@@ -94,7 +94,7 @@ export function openModal(task = null) {
   }
   if (!modal) return;
 
-  modal.classList.add('show');
+  modal.classList.add('active');
   
   const progressRange = document.getElementById('task-progress');
   const progressVal = document.getElementById('progress-val');
@@ -133,6 +133,6 @@ export function openModal(task = null) {
 }
 
 export function closeModal() {
-  if (modal) modal.classList.remove('show');
+  if (modal) modal.classList.remove('active');
   if (taskForm) taskForm.reset();
 }
