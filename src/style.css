@@ -596,3 +596,102 @@ body.app-body {
   background-color: var(--color-primary-hover);
   box-shadow: 0 10px 15px -3px var(--color-primary-glow);
 }
+
+/* custom-classes in frappe-gantt bars */
+.gantt .bar.gantt-indigo .bar-progress { fill: #6366f1; }
+.gantt .bar.gantt-indigo .bar { fill: rgba(99, 102, 241, 0.2); stroke: #4f46e5; stroke-width: 1px; }
+
+.gantt .bar.gantt-emerald .bar-progress { fill: #10b981; }
+.gantt .bar.gantt-emerald .bar { fill: rgba(16, 185, 129, 0.2); stroke: #059669; stroke-width: 1px; }
+
+.gantt .bar.gantt-rose .bar-progress { fill: #f43f5e; }
+.gantt .bar.gantt-rose .bar { fill: rgba(244, 63, 94, 0.2); stroke: #e11d48; stroke-width: 1px; }
+
+.gantt .bar.gantt-amber .bar-progress { fill: #f59e0b; }
+.gantt .bar.gantt-amber .bar { fill: rgba(245, 158, 11, 0.2); stroke: #d97706; stroke-width: 1px; }
+
+/* OVERRIDE FRAPPE-GANTT DEFAULT STYLES */
+.gantt {
+  background-color: transparent !important;
+}
+
+/* Grid Lines */
+.gantt .grid-header {
+  fill: #0f172a !important;
+  stroke: #1e293b !important;
+  stroke-width: 1.2;
+}
+
+.gantt .grid-row {
+  fill: transparent !important;
+}
+
+.gantt .grid-row:nth-child(even) {
+  fill: rgba(30, 41, 59, 0.15) !important;
+}
+
+.gantt .row-line {
+  stroke: #1e293b !important;
+}
+
+.gantt .tick {
+  stroke: #1e293b !important;
+  stroke-dasharray: none !important;
+}
+
+/* Labels */
+.gantt .grid-header .title {
+  fill: #94a3b8 !important;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.gantt .lower-text, .gantt .upper-text {
+  fill: #94a3b8 !important;
+  font-weight: 500;
+}
+
+/* Taskbar text */
+.gantt .bar-label {
+  fill: #f1f5f9 !important;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+/* Arrows/Links */
+.gantt .arrow {
+  fill: none;
+  stroke: #f59e0b !important; /* amber arrows for clear connection */
+  stroke-width: 1.5;
+}
+
+.gantt .arrow-path {
+  fill: none;
+  stroke: #f59e0b !important;
+  stroke-width: 1.5;
+}
+
+/* Custom popup overrides */
+.gantt-container .popup-wrapper {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+  border-radius: 8px !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+  padding: 10px 14px !important;
+  font-family: inherit !important;
+}
+
+.gantt-container .popup-wrapper .title {
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid #334155 !important;
+  padding-bottom: 4px !important;
+  margin-bottom: 6px !important;
+}
+
+.gantt-container .popup-wrapper .subtitle {
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+}
