@@ -617,8 +617,8 @@ body.app-body {
 
 /* Grid Lines */
 .gantt .grid-header {
-  fill: #0f172a !important;
-  stroke: #1e293b !important;
+  fill: var(--bg-surface) !important;
+  stroke: var(--border-color) !important;
   stroke-width: 1.2;
 }
 
@@ -627,15 +627,15 @@ body.app-body {
 }
 
 .gantt .grid-row:nth-child(even) {
-  fill: rgba(30, 41, 59, 0.15) !important;
+  fill: var(--bg-surface-hover) !important;
 }
 
 .gantt .row-line {
-  stroke: #1e293b !important;
+  stroke: var(--border-color) !important;
 }
 
 .gantt .tick {
-  stroke: #1e293b !important;
+  stroke: var(--border-color) !important;
   stroke-dasharray: none !important;
 }
 
@@ -680,10 +680,10 @@ body.app-body {
 
 /* Custom popup overrides */
 .gantt-container .popup-wrapper {
-  background: #1e293b !important;
-  border: 1px solid #334155 !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
   border-radius: 8px !important;
-  color: #f1f5f9 !important;
+  color: var(--text-primary) !important;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
   padding: 10px 14px !important;
   font-family: inherit !important;
@@ -691,111 +691,52 @@ body.app-body {
 
 .gantt-container .popup-wrapper .title {
   font-weight: 700 !important;
-  color: #ffffff !important;
-  border-bottom: 1px solid #334155 !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
   padding-bottom: 4px !important;
   margin-bottom: 6px !important;
 }
 
 .gantt-container .popup-wrapper .subtitle {
-  color: #94a3b8 !important;
+  color: var(--text-secondary) !important;
   font-size: 11px !important;
 }
 
 .gantt-container .popup-wrapper .pointer {
-  border-top-color: #1e293b !important;
-  border-bottom-color: #1e293b !important;
+  border-top-color: var(--bg-surface) !important;
+  border-bottom-color: var(--bg-surface) !important;
 }
 
-/* Theme Selector */
-.theme-selector {
+/* Template Selector */
+.template-selector {
   display: flex;
-  gap: 0.5rem;
-  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--bg-surface-hover);
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
   margin-right: 0.5rem;
-  background-color: var(--bg-surface-hover);
-  padding: 0.35rem 0.6rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border-color);
 }
 
-.theme-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
-  padding: 0;
-  outline: none;
-}
-
-.theme-dot:hover {
-  transform: scale(1.2);
-}
-
-.theme-dot.active {
-  border: 2px solid #ffffff;
-  transform: scale(1.1);
-}
-
-.theme-dot-indigo { background-color: #6366f1; }
-.theme-dot-emerald { background-color: #10b981; }
-.theme-dot-rose { background-color: #f43f5e; }
-.theme-dot-amber { background-color: #f59e0b; }
-.theme-dot-violet { background-color: #8b5cf6; }
-
-/* Color picker input custom styles */
-.color-picker-input-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background-color: var(--bg-base);
-  border: 1px solid var(--border-color);
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-}
-
-.color-picker-input {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+.template-btn {
   background: none;
-  padding: 0;
-}
-
-.color-picker-input::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.color-picker-input::-webkit-color-swatch {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-}
-
-.color-picker-label {
-  font-family: monospace;
-  font-size: 0.875rem;
+  border: none;
   color: var(--text-secondary);
-}
-
-.btn-secondary {
-  background-color: var(--bg-surface-hover);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: 0.5rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
-.btn-secondary:hover {
+.template-btn:hover {
+  color: var(--text-primary);
   background-color: rgba(255, 255, 255, 0.05);
+}
+
+.template-btn.active {
+  color: #ffffff !important;
+  background-color: var(--color-primary) !important;
+  box-shadow: 0 4px 10px var(--color-primary-glow);
 }

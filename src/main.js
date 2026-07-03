@@ -1,71 +1,71 @@
 import './style.css';
 import { initGantt } from './gantt.js';
 import { getTasks, addTask, updateTask, deleteTask, checkCircularDependency } from './store.js';
-import { openModal, closeModal, updateStats, initUI, openSettingsModal, closeSettingsModal } from './ui.js';
+import { openModal, closeModal, updateStats, initUI } from './ui.js';
 
 let currentViewMode = 'Day';
 
-const themes = {
-  indigo: {
+const templates = {
+  midnight: {
     primary: '#4f46e5',
-    hover: '#6366f1',
-    glow: 'rgba(79, 70, 229, 0.3)'
+    bg: '#020617',
+    surface: 'rgba(15, 23, 42, 0.6)',
+    text: '#f8fafc'
   },
-  emerald: {
+  cyberpunk: {
+    primary: '#ff007f',
+    bg: '#0c0513',
+    surface: 'rgba(23, 11, 36, 0.6)',
+    text: '#f3e8ff'
+  },
+  forest: {
     primary: '#10b981',
-    hover: '#34d399',
-    glow: 'rgba(16, 185, 129, 0.3)'
+    bg: '#051510',
+    surface: 'rgba(9, 38, 29, 0.6)',
+    text: '#f0fdf4'
   },
-  rose: {
-    primary: '#f43f5e',
-    hover: '#fb7185',
-    glow: 'rgba(244, 63, 94, 0.3)'
-  },
-  amber: {
+  mocha: {
     primary: '#f59e0b',
-    hover: '#fbbf24',
-    glow: 'rgba(245, 158, 11, 0.3)'
+    bg: '#120c06',
+    surface: 'rgba(31, 21, 12, 0.6)',
+    text: '#fffbeb'
   },
-  violet: {
-    primary: '#8b5cf6',
-    hover: '#a78bfa',
-    glow: 'rgba(139, 92, 246, 0.3)'
+  light: {
+    primary: '#4f46e5',
+    bg: '#f8fafc',
+    surface: 'rgba(255, 255, 255, 0.85)',
+    text: '#0f172a'
   }
 };
 
-function applyTheme(themeName) {
-  const theme = themes[themeName] || themes.indigo;
+function applyTemplate(templateName) {
+  const template = templates[templateName] || templates.midnight;
   const root = document.documentElement;
-  root.style.setProperty('--color-primary', theme.primary);
-  root.style.setProperty('--color-primary-hover', theme.hover);
-  root.style.setProperty('--color-primary-glow', theme.glow);
+  root.style.setProperty('--color-primary', template.primary);
+  root.style.setProperty('--bg-base', template.bg);
+  root.style.setProperty('--bg-surface', template.surface);
+  root.style.setProperty('--text-primary', template.text);
   
-  localStorage.removeItem('gantt_custom_primary');
-  localStorage.setItem('gantt_theme', themeName);
+  // Custom theme variables for light theme compatibility
+  if (templateName === 'light') {
+    root.style.setProperty('--border-color', 'rgba(15, 23, 42, 0.15)');
+    root.style.setProperty('--bg-surface-hover', 'rgba(15, 23, 42, 0.05)');
+    root.style.setProperty('--text-secondary', '#475569');
+  } else {
+    root.style.setProperty('--border-color', 'rgba(255, 255, 255, 0.1)');
+    root.style.setProperty('--bg-surface-hover', 'rgba(255, 255, 255, 0.05)');
+    root.style.setProperty('--text-secondary', '#94a3b8');
+  }
   
-  document.querySelectorAll('.theme-dot').forEach(dot => {
-    if (dot.getAttribute('data-theme') === themeName) {
-      dot.classList.add('active');
+  localStorage.setItem('gantt_template', templateName);
+  
+  document.querySelectorAll('.template-btn').forEach(btn => {
+    if (btn.getAttribute('data-template') === templateName) {
+      btn.classList.add('active');
     } else {
-      dot.classList.remove('active');
+      btn.classList.remove('active');
     }
   });
-}
-
-function applyCustomColors() {
-  const primary = localStorage.getItem('gantt_custom_primary');
-  const bg = localStorage.getItem('gantt_custom_bg');
-  const surface = localStorage.getItem('gantt_custom_surface');
-  const text = localStorage.getItem('gantt_custom_text');
-
-  const root = document.documentElement;
-  if (primary) {
-    root.style.setProperty('--color-primary', primary);
-    document.querySelectorAll('.theme-dot').forEach(dot => dot.classList.remove('active'));
-  }
-  if (bg) root.style.setProperty('--bg-base', bg);
-  if (surface) root.style.setProperty('--bg-surface', surface);
-  if (text) root.style.setProperty('--text-primary', text);
 }
 
 function init() {
@@ -73,74 +73,17 @@ function init() {
   updateStats();
   initGantt(currentViewMode);
 
-  // Apply custom theme configuration or default preset
-  applyCustomColors();
-  const savedTheme = localStorage.getItem('gantt_theme') || 'indigo';
-  const customPrimary = localStorage.getItem('gantt_custom_primary');
-  if (!customPrimary) {
-    applyTheme(savedTheme);
-  }
+  // Load and apply saved template style
+  const savedTemplate = localStorage.getItem('gantt_template') || 'midnight';
+  applyTemplate(savedTemplate);
 
-  // Setup theme dot listeners
-  document.querySelectorAll('.theme-dot').forEach(dot => {
-    dot.addEventListener('click', () => {
-      const theme = dot.getAttribute('data-theme');
-      applyTheme(theme);
+  // Setup template button listeners
+  document.querySelectorAll('.template-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const template = btn.getAttribute('data-template');
+      applyTemplate(template);
     });
   });
-
-  // Setup settings button listener
-  const btnOpenSettings = document.getElementById('btn-open-settings');
-  if (btnOpenSettings) {
-    btnOpenSettings.addEventListener('click', () => {
-      openSettingsModal();
-    });
-  }
-
-  // Save settings trigger
-  const btnSaveSettings = document.getElementById('btn-save-settings');
-  if (btnSaveSettings) {
-    btnSaveSettings.addEventListener('click', (e) => {
-      e.preventDefault();
-      const primary = document.getElementById('picker-primary').value;
-      const bg = document.getElementById('picker-bg').value;
-      const surface = document.getElementById('picker-surface').value;
-      const text = document.getElementById('picker-text').value;
-
-      localStorage.setItem('gantt_custom_primary', primary);
-      localStorage.setItem('gantt_custom_bg', bg);
-      localStorage.setItem('gantt_custom_surface', surface);
-      localStorage.setItem('gantt_custom_text', text);
-
-      applyCustomColors();
-      closeSettingsModal();
-    });
-  }
-
-  // Reset settings trigger
-  const btnResetSettings = document.getElementById('btn-reset-settings');
-  if (btnResetSettings) {
-    btnResetSettings.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (confirm('確定要將風格設定重設為預設值嗎？')) {
-        localStorage.removeItem('gantt_custom_primary');
-        localStorage.removeItem('gantt_custom_bg');
-        localStorage.removeItem('gantt_custom_surface');
-        localStorage.removeItem('gantt_custom_text');
-
-        // Remove properties from documentElement style
-        const root = document.documentElement;
-        root.style.removeProperty('--color-primary');
-        root.style.removeProperty('--bg-base');
-        root.style.removeProperty('--bg-surface');
-        root.style.removeProperty('--text-primary');
-
-        // Re-apply saved preset theme
-        applyTheme('indigo');
-        closeSettingsModal();
-      }
-    });
-  }
 
   // Setup view buttons
   const btnDay = document.getElementById('view-day');

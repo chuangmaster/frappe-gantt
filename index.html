@@ -28,13 +28,13 @@
 
       <!-- View Controls & Action -->
       <div class="header-actions">
-        <!-- Theme Selector Presets -->
-        <div class="theme-selector">
-          <button class="theme-dot theme-dot-indigo active" data-theme="indigo" title="活力靛藍 (Indigo)"></button>
-          <button class="theme-dot theme-dot-emerald" data-theme="emerald" title="翡翠綠 (Emerald)"></button>
-          <button class="theme-dot theme-dot-rose" data-theme="rose" title="珊瑚紅 (Rose)"></button>
-          <button class="theme-dot theme-dot-amber" data-theme="amber" title="暖金 (Amber)"></button>
-          <button class="theme-dot theme-dot-violet" data-theme="violet" title="羅蘭紫 (Violet)"></button>
+        <!-- Template Selector -->
+        <div class="template-selector">
+          <button class="template-btn active" data-template="midnight" title="極致深藍">深藍</button>
+          <button class="template-btn" data-template="cyberpunk" title="賽博霓虹">霓虹</button>
+          <button class="template-btn" data-template="forest" title="深林苔綠">苔綠</button>
+          <button class="template-btn" data-template="mocha" title="焦糖摩卡">摩卡</button>
+          <button class="template-btn" data-template="light" title="極簡白晝">白晝</button>
         </div>
 
         <div class="view-controls">
@@ -42,10 +42,6 @@
           <button id="view-week" class="btn-view">週視圖</button>
           <button id="view-month" class="btn-view">月視圖</button>
         </div>
-        
-        <button id="btn-open-settings" class="btn-secondary" title="風格設定">
-          🎨 風格自訂
-        </button>
 
         <button id="btn-add-task" class="btn-primary">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
@@ -179,56 +175,7 @@
       </div>
     </div>
   </div>
-  <!-- Settings Modal / Drawer -->
-  <div id="settings-modal" class="modal-backdrop">
-    <div id="settings-content" class="modal-content">
-      <div>
-        <div class="modal-header">
-          <h3 class="modal-title">外觀風格自定義</h3>
-          <button id="btn-close-settings" class="modal-close">&times;</button>
-        </div>
 
-        <form id="settings-form" class="modal-form">
-          <div class="form-group">
-            <label for="picker-primary" class="form-label">主色調 (Accent Color)</label>
-            <div class="color-picker-input-wrapper">
-              <input type="color" id="picker-primary" class="color-picker-input">
-              <span id="label-primary" class="color-picker-label">#4f46e5</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="picker-bg" class="form-label">網格背景底色 (Background Color)</label>
-            <div class="color-picker-input-wrapper">
-              <input type="color" id="picker-bg" class="color-picker-input">
-              <span id="label-bg" class="color-picker-label">#020617</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="picker-surface" class="form-label">卡片面板背景色 (Card Color)</label>
-            <div class="color-picker-input-wrapper">
-              <input type="color" id="picker-surface" class="color-picker-input">
-              <span id="label-surface" class="color-picker-label">#0f172a</span>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="picker-text" class="form-label">主要文字顏色 (Text Color)</label>
-            <div class="color-picker-input-wrapper">
-              <input type="color" id="picker-text" class="color-picker-input">
-              <span id="label-text" class="color-picker-label">#f8fafc</span>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div class="modal-actions">
-        <button id="btn-reset-settings" class="btn-delete">重設為預設值</button>
-        <button id="btn-save-settings" class="btn-save">套用並儲存</button>
-      </div>
-    </div>
-  </div>
   
   <script type="module" src="./src/main.js"></script>
 </body>

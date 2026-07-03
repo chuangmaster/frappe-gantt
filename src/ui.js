@@ -2,14 +2,10 @@ import { getTasks, checkCircularDependency } from './store.js';
 
 let modal = null;
 let taskForm = null;
-let settingsModal = null;
-let settingsForm = null;
 
 export function initUI() {
   modal = document.getElementById('task-modal');
   taskForm = document.getElementById('task-form');
-  settingsModal = document.getElementById('settings-modal');
-  settingsForm = document.getElementById('settings-form');
 
   // Hook up event listeners for inputs
   const progressInput = document.getElementById('task-progress');
@@ -30,36 +26,8 @@ export function initUI() {
       if (e.target === modal) closeModal();
     });
   }
-
-  const closeSettingsBtn = document.getElementById('btn-close-settings');
-  if (closeSettingsBtn) {
-    closeSettingsBtn.addEventListener('click', closeSettingsModal);
-  }
-
-  if (settingsModal) {
-    settingsModal.addEventListener('click', (e) => {
-      if (e.target === settingsModal) closeSettingsModal();
-    });
-  }
-
-  // Hook up color picker inputs
-  const pickers = [
-    { pickerId: 'picker-primary', labelId: 'label-primary' },
-    { pickerId: 'picker-bg', labelId: 'label-bg' },
-    { pickerId: 'picker-surface', labelId: 'label-surface' },
-    { pickerId: 'picker-text', labelId: 'label-text' }
-  ];
-
-  pickers.forEach(({ pickerId, labelId }) => {
-    const picker = document.getElementById(pickerId);
-    if (picker) {
-      picker.addEventListener('input', (e) => {
-        const label = document.getElementById(labelId);
-        if (label) label.textContent = e.target.value.toLowerCase();
-      });
-    }
-  });
 }
+
 
 export function updateStats() {
   const tasks = getTasks();
@@ -168,41 +136,4 @@ export function openModal(task = null) {
 export function closeModal() {
   if (modal) modal.classList.remove('active');
   if (taskForm) taskForm.reset();
-}
-
-export function openSettingsModal() {
-  if (!settingsModal) {
-    settingsModal = document.getElementById('settings-modal');
-    settingsForm = document.getElementById('settings-form');
-  }
-  if (!settingsModal) return;
-
-  settingsModal.classList.add('active');
-
-  // Populate color values from current computed root variables
-  const rootStyle = getComputedStyle(document.documentElement);
-  const primary = rootStyle.getPropertyValue('--color-primary').trim();
-  const bg = rootStyle.getPropertyValue('--bg-base').trim();
-  const surface = rootStyle.getPropertyValue('--bg-surface').trim();
-  const text = rootStyle.getPropertyValue('--text-primary').trim();
-
-  updatePickerValue('picker-primary', 'label-primary', primary);
-  updatePickerValue('picker-bg', 'label-bg', bg);
-  updatePickerValue('picker-surface', 'label-surface', surface);
-  updatePickerValue('picker-text', 'label-text', text);
-}
-
-export function closeSettingsModal() {
-  if (settingsModal) settingsModal.classList.remove('active');
-}
-
-function updatePickerValue(pickerId, labelId, value) {
-  const picker = document.getElementById(pickerId);
-  const label = document.getElementById(labelId);
-  if (picker && value.startsWith('#')) {
-    picker.value = value;
-  }
-  if (label) {
-    label.textContent = value;
-  }
 }
