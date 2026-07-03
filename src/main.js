@@ -5,8 +5,7 @@ import { openModal, closeModal, updateStats, initUI } from './ui.js';
 
 let currentViewMode = 'Day';
 
-// Initialize Application
-document.addEventListener('DOMContentLoaded', () => {
+function init() {
   initUI();
   updateStats();
   initGantt(currentViewMode);
@@ -19,11 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnDay && btnWeek && btnMonth) {
     function selectViewBtn(activeBtn) {
       [btnDay, btnWeek, btnMonth].forEach(b => {
-        b.classList.remove('bg-indigo-600', 'text-white');
-        b.classList.add('text-slate-400');
+        b.classList.remove('active');
       });
-      activeBtn.classList.remove('text-slate-400');
-      activeBtn.classList.add('bg-indigo-600', 'text-white');
+      activeBtn.classList.add('active');
     }
 
     btnDay.addEventListener('click', () => {
@@ -61,12 +58,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const form = document.getElementById('task-form');
       if (!form || !form.reportValidity()) return;
 
-      const id = document.getElementById('task-id').value;
-      const name = document.getElementById('task-name').value;
-      const start = document.getElementById('task-start').value;
-      const end = document.getElementById('task-end').value;
-      const progress = Number(document.getElementById('task-progress').value);
-      const dependencies = document.getElementById('task-dependency').value;
+      const idEl = document.getElementById('task-id');
+      const nameEl = document.getElementById('task-name');
+      const startEl = document.getElementById('task-start');
+      const endEl = document.getElementById('task-end');
+      const progressEl = document.getElementById('task-progress');
+      const dependencyEl = document.getElementById('task-dependency');
+
+      if (!nameEl || !startEl || !endEl || !progressEl || !dependencyEl) {
+        console.error("Form fields missing in DOM");
+        return;
+      }
+
+      const id = idEl ? idEl.value : '';
+      const name = nameEl.value;
+      const start = startEl.value;
+      const end = endEl.value;
+      const progress = Number(progressEl.value);
+      const dependencies = dependencyEl.value;
       
       const customClassInput = document.querySelector('input[name="task-class"]:checked');
       const customClass = customClassInput ? customClassInput.value : 'gantt-indigo';
@@ -102,7 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnDelete) {
     btnDelete.addEventListener('click', (e) => {
       e.preventDefault();
-      const id = document.getElementById('task-id').value;
+      const idEl = document.getElementById('task-id');
+      const id = idEl ? idEl.value : '';
       if (id && confirm('確定要刪除此任務嗎？相依此任務的關聯將自動移除。')) {
         deleteTask(id);
         closeModal();
@@ -111,4 +121,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
+}
+
+// Lifecycle timing safety
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
