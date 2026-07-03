@@ -1,4 +1,20 @@
 const LOCAL_STORAGE_KEY = 'gantt_dashboard_tasks';
+const CATEGORY_STORAGE_KEY = 'gantt_dashboard_categories';
+
+const defaultCategories = [
+  { id: 'cat-plan', name: '規劃', color: '#4f46e5' },
+  { id: 'cat-design', name: '設計', color: '#f59e0b' },
+  { id: 'cat-dev', name: '開發', color: '#10b981' },
+  { id: 'cat-test', name: '測試', color: '#f43f5e' }
+];
+
+// Maps legacy fixed-class values (pre-custom-category feature) to their closest category
+const legacyClassToCategory = {
+  'gantt-indigo': 'cat-plan',
+  'gantt-amber': 'cat-design',
+  'gantt-emerald': 'cat-dev',
+  'gantt-rose': 'cat-test'
+};
 
 const defaultTasks = [
   {
@@ -8,7 +24,7 @@ const defaultTasks = [
     end: '2026-07-06',
     progress: 80,
     dependencies: '',
-    custom_class: 'gantt-indigo'
+    category: 'cat-plan'
   },
   {
     id: 'task-2',
@@ -17,7 +33,7 @@ const defaultTasks = [
     end: '2026-07-12',
     progress: 40,
     dependencies: 'task-1',
-    custom_class: 'gantt-amber'
+    category: 'cat-design'
   },
   {
     id: 'task-3',
@@ -26,7 +42,7 @@ const defaultTasks = [
     end: '2026-07-24',
     progress: 10,
     dependencies: 'task-2',
-    custom_class: 'gantt-emerald'
+    category: 'cat-dev'
   },
   {
     id: 'task-4',
@@ -35,9 +51,77 @@ const defaultTasks = [
     end: '2026-07-30',
     progress: 0,
     dependencies: 'task-3',
-    custom_class: 'gantt-rose'
+    category: 'cat-test'
   }
 ];
+
+// Categories (name + color) that classify tasks. Fully user-editable.
+export function getCategories() {
+  const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
+  if (!raw) {
+    try {
+      localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(defaultCategories));
+    } catch (e) {
+      console.error('Failed to initialize default categories in localStorage:', e);
+    }
+    return defaultCategories;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      throw new Error("Parsed content is not a non-empty array");
+    }
+    return parsed;
+  } catch (e) {
+    console.error("Failed to parse categories from localStorage, resetting to defaults:", e);
+    try {
+      localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(defaultCategories));
+    } catch (writeErr) {
+      console.error("Failed to write default categories to localStorage:", writeErr);
+    }
+    return defaultCategories;
+  }
+}
+
+export function saveCategories(categories) {
+  try {
+    localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categories));
+  } catch (e) {
+    console.error('Failed to save categories to localStorage due to quota limit or other write error:', e);
+  }
+}
+
+export function addCategory(category) {
+  const categories = getCategories();
+  categories.push(category);
+  saveCategories(categories);
+}
+
+export function updateCategory(id, updatedFields) {
+  const categories = getCategories();
+  const index = categories.findIndex(c => c.id === id);
+  if (index !== -1) {
+    categories[index] = { ...categories[index], ...updatedFields };
+    saveCategories(categories);
+  }
+}
+
+// Deleting a category reassigns any tasks using it to the first remaining category
+export function deleteCategory(id) {
+  const categories = getCategories();
+  if (categories.length <= 1) return;
+
+  const remaining = categories.filter(c => c.id !== id);
+  const fallbackId = remaining[0].id;
+
+  // Reassign affected tasks first, while `id` is still a known category, so
+  // getTasks()'s read-time migration (below) doesn't race with this and
+  // reassign them to its own hardcoded fallback instead.
+  const tasks = getTasks().map(t => t.category === id ? { ...t, category: fallbackId } : t);
+  saveTasks(tasks);
+
+  saveCategories(remaining);
+}
 
 export function getTasks() {
   const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -54,7 +138,7 @@ export function getTasks() {
     if (!Array.isArray(parsed)) {
       throw new Error("Parsed content is not an array");
     }
-    return parsed;
+    return migrateTaskCategories(parsed);
   } catch (e) {
     console.error("Failed to parse tasks from localStorage, resetting to defaults:", e);
     try {
@@ -64,6 +148,22 @@ export function getTasks() {
     }
     return defaultTasks;
   }
+}
+
+// Backfills `category` for tasks saved before the custom-category feature existed
+function migrateTaskCategories(tasks) {
+  const categoryIds = new Set(getCategories().map(c => c.id));
+  let migrated = false;
+
+  const result = tasks.map(t => {
+    if (t.category && categoryIds.has(t.category)) return t;
+    migrated = true;
+    const { custom_class, ...rest } = t;
+    return { ...rest, category: legacyClassToCategory[custom_class] || defaultCategories[0].id };
+  });
+
+  if (migrated) saveTasks(result);
+  return result;
 }
 
 export function saveTasks(tasks) {

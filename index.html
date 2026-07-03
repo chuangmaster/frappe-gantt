@@ -28,13 +28,23 @@
 
       <!-- View Controls & Action -->
       <div class="header-actions">
-        <!-- Template Selector -->
-        <div class="template-selector">
-          <button class="template-btn active" data-template="midnight" title="極致深藍">深藍</button>
-          <button class="template-btn" data-template="cyberpunk" title="賽博霓虹">霓虹</button>
-          <button class="template-btn" data-template="forest" title="深林苔綠">苔綠</button>
-          <button class="template-btn" data-template="mocha" title="焦糖摩卡">摩卡</button>
-          <button class="template-btn" data-template="light" title="極簡白晝">白晝</button>
+        <!-- Theme Controls (Mode & Accent) -->
+        <div class="theme-controls">
+          <!-- Light / Dark / System Mode Selector -->
+          <div class="mode-selector" role="group" aria-label="外觀模式">
+            <button class="mode-btn" data-mode="light" title="淺色模式">☀️</button>
+            <button class="mode-btn" data-mode="dark" title="深色模式">🌙</button>
+            <button class="mode-btn active" data-mode="system" title="跟隨系統">🖥️</button>
+          </div>
+
+          <!-- Accent Preset Selectors -->
+          <div class="accent-selector">
+            <button class="accent-dot accent-dot-indigo active" data-accent="indigo" title="活力靛藍"></button>
+            <button class="accent-dot accent-dot-emerald" data-accent="emerald" title="翡翠綠"></button>
+            <button class="accent-dot accent-dot-rose" data-accent="rose" title="珊瑚紅"></button>
+            <button class="accent-dot accent-dot-amber" data-accent="amber" title="暖金"></button>
+            <button class="accent-dot accent-dot-violet" data-accent="violet" title="羅蘭紫"></button>
+          </div>
         </div>
 
         <div class="view-controls">
@@ -89,10 +99,9 @@
       <section class="gantt-card">
         <div class="gantt-header">
           <h2 class="gantt-title">時程甘特圖</h2>
-          <div class="gantt-legend">
-            <span class="legend-item"><span class="legend-color legend-color-indigo"></span> 規劃</span>
-            <span class="legend-item"><span class="legend-color legend-color-emerald"></span> 開發</span>
-            <span class="legend-item"><span class="legend-color legend-color-rose"></span> 測試</span>
+          <div class="gantt-header-right">
+            <div id="gantt-legend" class="gantt-legend"></div>
+            <button id="btn-manage-categories" class="link-btn" title="自訂任務類別與顏色">⚙ 管理類別</button>
           </div>
         </div>
         <div class="gantt-container">
@@ -146,25 +155,11 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">任務色彩樣式</label>
-            <div class="color-picker">
-              <label class="color-option">
-                <input type="radio" name="task-class" value="gantt-indigo" checked class="color-radio sr-only">
-                <span class="color-preview color-preview-indigo"></span>
-              </label>
-              <label class="color-option">
-                <input type="radio" name="task-class" value="gantt-emerald" class="color-radio sr-only">
-                <span class="color-preview color-preview-emerald"></span>
-              </label>
-              <label class="color-option">
-                <input type="radio" name="task-class" value="gantt-rose" class="color-radio sr-only">
-                <span class="color-preview color-preview-rose"></span>
-              </label>
-              <label class="color-option">
-                <input type="radio" name="task-class" value="gantt-amber" class="color-radio sr-only">
-                <span class="color-preview color-preview-amber"></span>
-              </label>
-            </div>
+            <label class="form-label form-label-row">
+              <span>任務類別</span>
+              <button type="button" id="btn-manage-categories-modal" class="link-btn">管理類別</button>
+            </label>
+            <div id="category-picker" class="color-picker"></div>
           </div>
         </form>
       </div>
@@ -176,7 +171,26 @@
     </div>
   </div>
 
-  
+  <!-- Category Manager Modal -->
+  <div id="category-modal" class="modal-backdrop">
+    <div class="modal-content">
+      <div>
+        <div class="modal-header">
+          <h3 class="modal-title">管理任務類別</h3>
+          <button id="btn-close-category-modal" class="modal-close">&times;</button>
+        </div>
+
+        <div id="category-list" class="category-list"></div>
+
+        <form id="category-add-form" class="category-add-form">
+          <input type="color" id="category-color-input" class="category-color-input" value="#4f46e5">
+          <input type="text" id="category-name-input" class="form-input" placeholder="新增類別名稱..." required>
+          <button type="submit" class="btn-primary">新增</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,87 +1,80 @@
 import './style.css';
 import { initGantt } from './gantt.js';
 import { getTasks, addTask, updateTask, deleteTask, checkCircularDependency } from './store.js';
-import { openModal, closeModal, updateStats, initUI } from './ui.js';
+import { openModal, closeModal, updateStats, initUI, getSelectedCategoryId } from './ui.js';
 
 let currentViewMode = 'Day';
 
-const templates = {
-  midnight: {
-    primary: '#4f46e5',
-    bg: '#020617',
-    surface: 'rgba(15, 23, 42, 0.6)',
-    text: '#f8fafc'
-  },
-  cyberpunk: {
-    primary: '#ff007f',
-    bg: '#0c0513',
-    surface: 'rgba(23, 11, 36, 0.6)',
-    text: '#f3e8ff'
-  },
-  forest: {
-    primary: '#10b981',
-    bg: '#051510',
-    surface: 'rgba(9, 38, 29, 0.6)',
-    text: '#f0fdf4'
-  },
-  mocha: {
-    primary: '#f59e0b',
-    bg: '#120c06',
-    surface: 'rgba(31, 21, 12, 0.6)',
-    text: '#fffbeb'
-  },
-  light: {
-    primary: '#4f46e5',
-    bg: '#f8fafc',
-    surface: 'rgba(255, 255, 255, 0.85)',
-    text: '#0f172a'
-  }
+const accentColors = {
+  indigo: '#4f46e5',
+  emerald: '#10b981',
+  rose: '#f43f5e',
+  amber: '#f59e0b',
+  violet: '#8b5cf6'
 };
 
-function applyTemplate(templateName) {
-  const template = templates[templateName] || templates.midnight;
-  const root = document.documentElement;
-  root.style.setProperty('--color-primary', template.primary);
-  root.style.setProperty('--bg-base', template.bg);
-  root.style.setProperty('--bg-surface', template.surface);
-  root.style.setProperty('--text-primary', template.text);
-  
-  // Custom theme variables for light theme compatibility
-  if (templateName === 'light') {
-    root.style.setProperty('--border-color', 'rgba(15, 23, 42, 0.15)');
-    root.style.setProperty('--bg-surface-hover', 'rgba(15, 23, 42, 0.05)');
-    root.style.setProperty('--text-secondary', '#475569');
-  } else {
-    root.style.setProperty('--border-color', 'rgba(255, 255, 255, 0.1)');
-    root.style.setProperty('--bg-surface-hover', 'rgba(255, 255, 255, 0.05)');
-    root.style.setProperty('--text-secondary', '#94a3b8');
+const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+let currentMode = 'system';
+
+function resolveEffectiveTheme(mode) {
+  if (mode === 'system') {
+    return systemDarkQuery.matches ? 'dark' : 'light';
   }
-  
-  localStorage.setItem('gantt_template', templateName);
-  
-  document.querySelectorAll('.template-btn').forEach(btn => {
-    if (btn.getAttribute('data-template') === templateName) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
+  return mode;
+}
+
+function applyMode(mode) {
+  currentMode = mode;
+  document.documentElement.setAttribute('data-theme', resolveEffectiveTheme(mode));
+  localStorage.setItem('gantt_theme_mode', mode);
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+  });
+}
+
+function applyAccent(accentName) {
+  const color = accentColors[accentName] || accentColors.indigo;
+  document.documentElement.style.setProperty('--color-primary', color);
+  localStorage.setItem('gantt_accent', accentName);
+
+  document.querySelectorAll('.accent-dot').forEach(dot => {
+    dot.classList.toggle('active', dot.getAttribute('data-accent') === accentName);
   });
 }
 
 function init() {
-  initUI();
+  // Re-render the gantt whenever categories are added/renamed/recolored/deleted
+  initUI(() => initGantt(currentViewMode));
   updateStats();
   initGantt(currentViewMode);
 
-  // Load and apply saved template style
-  const savedTemplate = localStorage.getItem('gantt_template') || 'midnight';
-  applyTemplate(savedTemplate);
+  // Load and apply saved appearance mode (light / dark / system) and accent color
+  const savedMode = localStorage.getItem('gantt_theme_mode') || 'system';
+  applyMode(savedMode);
 
-  // Setup template button listeners
-  document.querySelectorAll('.template-btn').forEach(btn => {
+  const savedAccent = localStorage.getItem('gantt_accent') || 'indigo';
+  applyAccent(savedAccent);
+
+  // Re-resolve the effective theme whenever OS preference changes, but only
+  // while the user has "system" selected.
+  systemDarkQuery.addEventListener('change', () => {
+    if (currentMode === 'system') {
+      document.documentElement.setAttribute('data-theme', resolveEffectiveTheme('system'));
+    }
+  });
+
+  // Setup mode selector listeners
+  document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const template = btn.getAttribute('data-template');
-      applyTemplate(template);
+      applyMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  // Setup accent selector listeners
+  document.querySelectorAll('.accent-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      applyAccent(dot.getAttribute('data-accent'));
     });
   });
 
@@ -151,9 +144,7 @@ function init() {
       const end = endEl.value;
       const progress = Number(progressEl.value);
       const dependencies = dependencyEl.value;
-      
-      const customClassInput = document.querySelector('input[name="task-class"]:checked');
-      const customClass = customClassInput ? customClassInput.value : 'gantt-indigo';
+      const category = getSelectedCategoryId();
 
       // Validate date order
       if (new Date(start) > new Date(end)) {
@@ -169,10 +160,10 @@ function init() {
           alert('偵測到循環相依性！前置任務不能直接或間接相依於目前任務。');
           return;
         }
-        updateTask(id, { name, start, end, progress, dependencies, custom_class: customClass });
+        updateTask(id, { name, start, end, progress, dependencies, category });
       } else {
         const newId = `task-${Date.now()}`;
-        addTask({ id: newId, name, start, end, progress, dependencies, custom_class: customClass });
+        addTask({ id: newId, name, start, end, progress, dependencies, category });
       }
 
       closeModal();
