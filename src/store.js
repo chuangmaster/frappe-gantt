@@ -50,18 +50,19 @@ export function getTasks() {
     return defaultTasks;
   }
   try {
-    return JSON.parse(raw);
-  } catch (e) {
-    if (e instanceof SyntaxError) {
-      console.error('Syntax error parsing tasks from localStorage, overwriting with default tasks:', e);
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
-      } catch (writeErr) {
-        console.error('Failed to overwrite malformed JSON in localStorage:', writeErr);
-      }
-      return defaultTasks;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      throw new Error("Parsed content is not an array");
     }
-    throw e;
+    return parsed;
+  } catch (e) {
+    console.error("Failed to parse tasks from localStorage, resetting to defaults:", e);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
+    } catch (writeErr) {
+      console.error("Failed to write default tasks to localStorage:", writeErr);
+    }
+    return defaultTasks;
   }
 }
 
