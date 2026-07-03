@@ -6,6 +6,9 @@ import { openModal, updateStats } from './ui.js';
 let ganttInstance = null;
 
 export function initGantt(viewMode = 'Day') {
+  const ganttElement = document.getElementById('gantt-target');
+  if (!ganttElement) return;
+
   const tasks = getTasks();
 
   // Map tasks to frappe-gantt requirement format
@@ -21,7 +24,15 @@ export function initGantt(viewMode = 'Day') {
 
   // If no tasks, clear target HTML
   if (formattedTasks.length === 0) {
-    document.getElementById('gantt-target').innerHTML = '<text x="20" y="40" fill="#94a3b8">目前沒有任務，請點擊右上角新增。</text>';
+    ganttInstance = null;
+    ganttElement.innerHTML = '<text x="20" y="40" fill="#94a3b8">目前沒有任務，請點擊右上角新增。</text>';
+    return;
+  }
+
+  // Reuse ganttInstance to prevent listener memory leaks
+  if (ganttInstance) {
+    ganttInstance.options.view_mode = viewMode;
+    ganttInstance.refresh(formattedTasks);
     return;
   }
 
