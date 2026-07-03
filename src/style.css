@@ -598,17 +598,17 @@ body.app-body {
 }
 
 /* custom-classes in frappe-gantt bars */
-.gantt .bar.gantt-indigo .bar-progress { fill: #6366f1; }
-.gantt .bar.gantt-indigo .bar { fill: rgba(99, 102, 241, 0.2); stroke: #4f46e5; stroke-width: 1px; }
+.gantt .bar-wrapper.gantt-indigo .bar-progress { fill: #6366f1; }
+.gantt .bar-wrapper.gantt-indigo .bar { fill: rgba(99, 102, 241, 0.2); stroke: #4f46e5; stroke-width: 1px; }
 
-.gantt .bar.gantt-emerald .bar-progress { fill: #10b981; }
-.gantt .bar.gantt-emerald .bar { fill: rgba(16, 185, 129, 0.2); stroke: #059669; stroke-width: 1px; }
+.gantt .bar-wrapper.gantt-emerald .bar-progress { fill: #10b981; }
+.gantt .bar-wrapper.gantt-emerald .bar { fill: rgba(16, 185, 129, 0.2); stroke: #059669; stroke-width: 1px; }
 
-.gantt .bar.gantt-rose .bar-progress { fill: #f43f5e; }
-.gantt .bar.gantt-rose .bar { fill: rgba(244, 63, 94, 0.2); stroke: #e11d48; stroke-width: 1px; }
+.gantt .bar-wrapper.gantt-rose .bar-progress { fill: #f43f5e; }
+.gantt .bar-wrapper.gantt-rose .bar { fill: rgba(244, 63, 94, 0.2); stroke: #e11d48; stroke-width: 1px; }
 
-.gantt .bar.gantt-amber .bar-progress { fill: #f59e0b; }
-.gantt .bar.gantt-amber .bar { fill: rgba(245, 158, 11, 0.2); stroke: #d97706; stroke-width: 1px; }
+.gantt .bar-wrapper.gantt-amber .bar-progress { fill: #f59e0b; }
+.gantt .bar-wrapper.gantt-amber .bar { fill: rgba(245, 158, 11, 0.2); stroke: #d97706; stroke-width: 1px; }
 
 /* OVERRIDE FRAPPE-GANTT DEFAULT STYLES */
 .gantt {
@@ -639,6 +639,12 @@ body.app-body {
   stroke-dasharray: none !important;
 }
 
+.gantt .today-highlight {
+  fill: rgba(99, 102, 241, 0.1) !important;
+  stroke: #6366f1 !important;
+  stroke-width: 1px !important;
+}
+
 /* Labels */
 .gantt .grid-header .title {
   fill: #94a3b8 !important;
@@ -666,7 +672,7 @@ body.app-body {
   stroke-width: 1.5;
 }
 
-.gantt .arrow-path {
+.gantt .arrow path {
   fill: none;
   stroke: #f59e0b !important;
   stroke-width: 1.5;
@@ -694,4 +700,9 @@ body.app-body {
 .gantt-container .popup-wrapper .subtitle {
   color: #94a3b8 !important;
   font-size: 11px !important;
+}
+
+.gantt-container .popup-wrapper .pointer {
+  border-top-color: #1e293b !important;
+  border-bottom-color: #1e293b !important;
 }
