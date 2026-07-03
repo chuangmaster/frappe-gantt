@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gantt 專案管理看板 - 使用 Frappe Gantt 打造的高質感、響應式專案時程與任務管理系統。">
+  <title>Gantt 專案管理看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="app-body">
+  <div id="app" class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-container">
+        <div class="brand-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1 class="app-title">Gantt 專案進度看板</h1>
+          <p class="app-subtitle">使用 Frappe Gantt 打造的高質感排程系統</p>
+        </div>
+      </div>
+
+      <!-- View Controls & Action -->
+      <div class="header-actions">
+        <div class="view-controls">
+          <button id="view-day" class="btn-view active">日視圖</button>
+          <button id="view-week" class="btn-view">週視圖</button>
+          <button id="view-month" class="btn-view">月視圖</button>
+        </div>
+        <button id="btn-add-task" class="btn-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="16" height="16">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          新增任務
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="app-main">
+      <!-- Stats Section -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <p class="stat-label">總任務數</p>
+            <h3 id="stat-total" class="stat-value">0</h3>
+          </div>
+          <div class="stat-icon">
+            <span>📋</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <p class="stat-label">平均進度</p>
+            <h3 id="stat-progress" class="stat-value stat-value-emerald">0%</h3>
+          </div>
+          <div class="stat-icon stat-icon-emerald">
+            <span>📈</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <p class="stat-label">進行中任務</p>
+            <h3 id="stat-active" class="stat-value stat-value-indigo">0</h3>
+          </div>
+          <div class="stat-icon stat-icon-indigo">
+            <span>⚡</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gantt Container Card -->
+      <section class="gantt-card">
+        <div class="gantt-header">
+          <h2 class="gantt-title">時程甘特圖</h2>
+          <div class="gantt-legend">
+            <span class="legend-item"><span class="legend-color legend-color-indigo"></span> 規劃</span>
+            <span class="legend-item"><span class="legend-color legend-color-emerald"></span> 開發</span>
+            <span class="legend-item"><span class="legend-color legend-color-rose"></span> 測試</span>
+          </div>
+        </div>
+        <div class="gantt-container">
+          <svg id="gantt-target"></svg>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Task Modal / Side-panel -->
+  <div id="task-modal" class="modal-backdrop">
+    <div id="modal-content" class="modal-content">
+      <div>
+        <div class="modal-header">
+          <h3 id="modal-title" class="modal-title">新增專案任務</h3>
+          <button id="btn-close-modal" class="modal-close">&times;</button>
+        </div>
+
+        <form id="task-form" class="modal-form">
+          <input type="hidden" id="task-id">
+          
+          <div class="form-group">
+            <label for="task-name" class="form-label">任務名稱</label>
+            <input type="text" id="task-name" required class="form-input" placeholder="輸入任務說明...">
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="task-start" class="form-label">開始日期</label>
+              <input type="date" id="task-start" required class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="task-end" class="form-label">結束日期</label>
+              <input type="date" id="task-end" required class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="task-progress" class="form-label form-label-row">
+              <span>任務進度</span>
+              <span id="progress-val" class="stat-value-indigo">0%</span>
+            </label>
+            <input type="range" id="task-progress" min="0" max="100" value="0" class="form-range">
+          </div>
+
+          <div class="form-group">
+            <label for="task-dependency" class="form-label">前置任務 (相依性)</label>
+            <select id="task-dependency" class="form-input">
+              <option value="">無</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">任務色彩樣式</label>
+            <div class="color-picker">
+              <label class="color-option">
+                <input type="radio" name="task-class" value="gantt-indigo" checked class="color-radio sr-only">
+                <span class="color-preview color-preview-indigo"></span>
+              </label>
+              <label class="color-option">
+                <input type="radio" name="task-class" value="gantt-emerald" class="color-radio sr-only">
+                <span class="color-preview color-preview-emerald"></span>
+              </label>
+              <label class="color-option">
+                <input type="radio" name="task-class" value="gantt-rose" class="color-radio sr-only">
+                <span class="color-preview color-preview-rose"></span>
+              </label>
+              <label class="color-option">
+                <input type="radio" name="task-class" value="gantt-amber" class="color-radio sr-only">
+                <span class="color-preview color-preview-amber"></span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-delete" class="btn-delete hidden">刪除任務</button>
+        <button id="btn-save" class="btn-save">儲存任務</button>
+      </div>
+    </div>
+  </div>
+  
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
